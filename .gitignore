@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+ffmpeg_temp/
+ffmpeg-release-essentials.zip
+*.spec
+build/
+dist/
+.DS_Store
+ffmpeg.exe
+ffmpeg.zip
+setup_github.py

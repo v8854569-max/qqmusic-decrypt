@@ -1,0 +1,51 @@
+name: Build Windows EXE
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 设置 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 安装依赖
+        run: pip install pyinstaller
+
+      - name: 下载 ffmpeg (Windows 静态版)
+        run: |
+          curl -L -o ffmpeg.zip "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip"
+          7z x ffmpeg.zip -offmpeg_dir
+          copy ffmpeg_dir\*\bin\ffmpeg.exe .\
+
+      - name: 打包 EXE
+        run: |
+          pyinstaller --onefile --windowed `
+            --name "QQMusicDecrypter" `
+            --add-binary "ffmpeg.exe;ffmpeg" `
+            --hidden-import tkinter `
+            --hidden-import tkinter.ttk `
+            --hidden-import tkinter.filedialog `
+            --hidden-import tkinter.messagebox `
+            --hidden-import queue `
+            --hidden-import threading `
+            --exclude-module matplotlib `
+            --exclude-module numpy `
+            --exclude-module pandas `
+            qqmusic_decrypt.py
+
+      - name: 上传 EXE 产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: QQMusicDecrypter
+          path: dist/QQMusicDecrypter.exe
+          compression-level: 9
